@@ -1,0 +1,58 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <!-- Process create/terminate: log everything (needed for the process tree). -->
+    <ProcessCreate onmatch="exclude"/>
+    <ProcessTerminate onmatch="exclude"/>
+
+    <!-- Network: shell hosts, user-writable locations, and a benign browser baseline. -->
+    <NetworkConnect onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+      <Image condition="end with">pwsh.exe</Image>
+      <Image condition="end with">cmd.exe</Image>
+      <Image condition="end with">wscript.exe</Image>
+      <Image condition="end with">cscript.exe</Image>
+      <Image condition="end with">mshta.exe</Image>
+      <Image condition="end with">rundll32.exe</Image>
+      <Image condition="end with">regsvr32.exe</Image>
+      <Image condition="end with">python.exe</Image>
+      <Image condition="contains">\Downloads\</Image>
+      <Image condition="contains">\AppData\Local\Temp\</Image>
+      <Image condition="contains">\Desktop\</Image>
+      <Image condition="contains">\SentinelLab\</Image>
+      <Image condition="end with">chrome.exe</Image>
+      <Image condition="end with">msedge.exe</Image>
+    </NetworkConnect>
+
+    <!-- File creation in lab, temp, downloads, startup. -->
+    <FileCreate onmatch="include">
+      <TargetFilename condition="begin with">C:\SentinelLab\</TargetFilename>
+      <TargetFilename condition="contains">\AppData\Local\Temp\</TargetFilename>
+      <TargetFilename condition="contains">\Downloads\</TargetFilename>
+      <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+    </FileCreate>
+
+    <!-- Run/RunOnce persistence. -->
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+    </RegistryEvent>
+
+    <!-- DNS from the same suspicious images as network connections. -->
+    <DnsQuery onmatch="include">
+      <Image condition="end with">powershell.exe</Image>
+      <Image condition="end with">pwsh.exe</Image>
+      <Image condition="end with">cmd.exe</Image>
+      <Image condition="end with">wscript.exe</Image>
+      <Image condition="end with">cscript.exe</Image>
+      <Image condition="end with">mshta.exe</Image>
+      <Image condition="contains">\Downloads\</Image>
+      <Image condition="contains">\AppData\Local\Temp\</Image>
+      <Image condition="contains">\SentinelLab\</Image>
+    </DnsQuery>
+
+    <!-- File deletions inside the lab (ransomware-like behaviour). -->
+    <FileDeleteDetected onmatch="include">
+      <TargetFilename condition="begin with">C:\SentinelLab\</TargetFilename>
+    </FileDeleteDetected>
+  </EventFiltering>
+</Sysmon>

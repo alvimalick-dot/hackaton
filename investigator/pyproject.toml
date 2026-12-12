@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-investigator"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2", "anthropic>=0.40", "openai>=1.40"]
+
+[project.scripts]
+sentinel-investigator = "sentinel_investigator.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: requires external LLM credentials and network access"]
